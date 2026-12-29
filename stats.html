@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Armrest in numbers</title>
+  <style>
+    :root {
+      --bg: #1d2628;
+      --ink: #1f2324;
+      --paper: #f6f0e2;
+      --mustard: #e0a82e;
+      --rule: rgba(246, 240, 226, 0.22);
+      --muted: rgba(246, 240, 226, 0.72);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--paper);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 17px;
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 2rem 1rem 3rem;
+      background: var(--bg);
+      color: var(--paper);
+      overflow-x: hidden;
+    }
+
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 0.35rem;
+      font-size: clamp(1.9rem, 5vw, 2.5rem);
+      line-height: 1.15;
+      font-weight: 700;
+    }
+
+    h2 {
+      margin: 2.5rem 0 0.75rem;
+      font-size: 1.25rem;
+      line-height: 1.3;
+      font-weight: 600;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    .subtitle {
+      color: var(--muted);
+    }
+
+    .error-row {
+      margin-top: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem 1rem;
+      min-height: 0;
+    }
+
+    .error-row[hidden] {
+      display: none;
+    }
+
+    .error-text {
+      color: var(--mustard);
+    }
+
+    .retry-btn {
+      appearance: none;
+      font: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--mustard);
+      border: 0;
+      padding: 0.6rem 1.1rem;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .retry-btn:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .hero {
+      margin: 2.25rem 0 2rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--rule);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem 2rem;
+    }
+
+    .hero-stat {
+      min-width: 0;
+    }
+
+    .hero-value {
+      font-size: clamp(2.5rem, 10vw, 4.25rem);
+      line-height: 1.05;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--paper);
+      overflow-wrap: anywhere;
+    }
+
+    .hero-label {
+      margin-top: 0.25rem;
+      color: var(--muted);
+    }
+
+    dl {
+      margin: 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .dl-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      padding: 0.65rem 0;
+      border-top: 1px solid var(--rule);
+    }
+
+    .dl-row:first-child {
+      border-top: 0;
+    }
+
+    dt {
+      margin: 0;
+      color: var(--paper);
+    }
+
+    dd {
+      margin: 0;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .pct {
+      color: var(--muted);
+      margin-left: 0.4rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-variant-numeric: tabular-nums;
+    }
+
+    thead th {
+      text-align: left;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 0 0 0.55rem;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    thead th {
+      vertical-align: bottom;
+    }
+
+    thead th:last-child {
+      padding-left: 0.25rem;
+    }
+
+    thead th.num {
+      padding-right: 0.75rem;
+      text-align: right;
+    }
+
+    col.col-day {
+      width: 34%;
+    }
+
+    col.col-players {
+      width: 24%;
+    }
+
+    col.col-games {
+      width: 42%;
+    }
+
+    tbody td {
+      padding: 0.55rem 0;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: middle;
+    }
+
+    td.day {
+      padding-right: 0.5rem;
+      white-space: nowrap;
+    }
+
+    td.num {
+      text-align: right;
+      padding-right: 0.75rem;
+      white-space: nowrap;
+    }
+
+    td.games {
+      padding-left: 0.25rem;
+    }
+
+    .games-cell {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .bar-track {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 0.75rem;
+    }
+
+    .bar {
+      height: 100%;
+      background: var(--mustard);
+      width: 0;
+    }
+
+    .games-count {
+      flex: 0 0 auto;
+      min-width: 2.5ch;
+      text-align: right;
+    }
+
+    footer {
+      margin-top: 2.5rem;
+      color: var(--muted);
+    }
+
+    .play-link {
+      display: inline-block;
+      margin-top: 0.9rem;
+      color: var(--mustard);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--mustard);
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 480px) {
+      .hero {
+        gap: 1rem 1.25rem;
+      }
+
+      col.col-day {
+        width: 36%;
+      }
+
+      col.col-players {
+        width: 22%;
+      }
+
+      col.col-games {
+        width: 42%;
+      }
+
+      td.day {
+        font-size: 0.94rem;
+      }
+
+      td.num {
+        padding-right: 0.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Armrest in numbers</h1>
+      <p class="subtitle">Counted since the demo opened. Updated when you load this page.</p>
+      <div class="error-row" id="error-row" hidden>
+        <p class="error-text" id="error-text" aria-live="polite"></p>
+        <button type="button" class="retry-btn" id="retry-btn">Try again</button>
+      </div>
+    </header>
+
+    <section class="hero" aria-label="Totals">
+      <div class="hero-stat">
+        <div class="hero-value" id="stat-players">&mdash;</div>
+        <div class="hero-label">people have played</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-value" id="stat-games">&mdash;</div>
+        <div class="hero-label">games started</div>
+      </div>
+    </section>
+
+    <dl>
+      <div class="dl-row">
+        <dt>Games finished</dt>
+        <dd><span id="stat-finished">&mdash;</span><span class="pct" id="pct-finished" hidden></span></dd>
+      </div>
+      <div class="dl-row">
+        <dt>Won against the game</dt>
+        <dd><span id="stat-wins">&mdash;</span></dd>
+      </div>
+      <div class="dl-row">
+        <dt>Online matches</dt>
+        <dd id="stat-online">&mdash;</dd>
+      </div>
+      <div class="dl-row">
+        <dt>Visits to the page</dt>
+        <dd id="stat-visits">&mdash;</dd>
+      </div>
+    </dl>
+
+    <section aria-labelledby="days-heading">
+      <h2 id="days-heading">The last ten days</h2>
+      <table>
+        <colgroup>
+          <col class="col-day">
+          <col class="col-players">
+          <col class="col-games">
+        </colgroup>
+        <thead>
+          <tr>
+            <th scope="col">Day</th>
+            <th scope="col" class="num">New players</th>
+            <th scope="col">Games</th>
+          </tr>
+        </thead>
+        <tbody id="days-body"></tbody>
+      </table>
+    </section>
+
+    <footer>
+      <p>A person is one browser, so the same person on a phone and a laptop counts twice. The game sends no name and sets no cookie. It only tells a public counter to add one.</p>
+      <a class="play-link" href="./">Play Armrest</a>
+    </footer>
+  </main>
+
+  <script type="module">
+    const NS = "armrest-demo";
+    const BASE = "https://abacus.jasoncameron.dev/get";
+    const DASH = "\u2014";
+    const TOTAL_KEYS = ["players", "games", "finished", "wins", "online", "visits"];
+    const DAYS_COUNT = 10;
+
+    const numFmt = new Intl.NumberFormat("en");
+    const pctFmt = new Intl.NumberFormat("en", { maximumFractionDigits: 0 });
+    const weekdayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    const errorRow = document.getElementById("error-row");
+    const errorText = document.getElementById("error-text");
+    const retryBtn = document.getElementById("retry-btn");
+    const daysBody = document.getElementById("days-body");
+
+    const els = {
+      players: document.getElementById("stat-players"),
+      games: document.getElementById("stat-games"),
+      finished: document.getElementById("stat-finished"),
+      wins: document.getElementById("stat-wins"),
+      online: document.getElementById("stat-online"),
+      visits: document.getElementById("stat-visits"),
+      pctFinished: document.getElementById("pct-finished"),
+    };
+
+    function getLastTenDaysUTC() {
+      const days = [];
+      const now = new Date();
+      const todayMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+      for (let i = 0; i < DAYS_COUNT; i++) {
+        const d = new Date(todayMs - i * 86400000);
+        const y = d.getUTCFullYear();
+        const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+        const day = String(d.getUTCDate()).padStart(2, "0");
+        days.push({
+          key: `${y}-${m}-${day}`,
+          label: `${weekdayNames[d.getUTCDay()]} ${d.getUTCDate()} ${monthNames[d.getUTCMonth()]}`,
+        });
+      }
+      return days;
+    }
+
+    async function fetchCount(key) {
+      const res = await fetch(`${BASE}/${NS}/${key}`, { cache: "no-store" });
+      if (res.status === 404) {
+        return 0;
+      }
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      if (typeof data.value !== "number" || !Number.isFinite(data.value)) {
+        throw new Error("Invalid value");
+      }
+      return data.value;
+    }
+
+    function formatValue(val) {
+      return val === null ? DASH : numFmt.format(val);
+    }
+
+    function setPercent(el, numerator, denominator) {
+      if (numerator === null || denominator === null || denominator === 0) {
+        el.textContent = "";
+        el.hidden = true;
+        return;
+      }
+      const pct = (numerator / denominator) * 100;
+      el.textContent = `(${pctFmt.format(pct)}%)`;
+      el.hidden = false;
+    }
+
+    function buildTableRows(days) {
+      const frag = document.createDocumentFragment();
+      const refs = [];
+      for (const d of days) {
+        const tr = document.createElement("tr");
+
+        const tdDay = document.createElement("td");
+        tdDay.className = "day";
+        tdDay.textContent = d.label;
+
+        const tdPlayers = document.createElement("td");
+        tdPlayers.className = "num";
+        tdPlayers.textContent = DASH;
+
+        const tdGames = document.createElement("td");
+        tdGames.className = "games";
+
+        const wrap = document.createElement("div");
+        wrap.className = "games-cell";
+
+        const track = document.createElement("div");
+        track.className = "bar-track";
+
+        const bar = document.createElement("div");
+        bar.className = "bar";
+        bar.style.width = "0%";
+        track.appendChild(bar);
+
+        const count = document.createElement("span");
+        count.className = "games-count";
+        count.textContent = DASH;
+
+        wrap.appendChild(track);
+        wrap.appendChild(count);
+        tdGames.appendChild(wrap);
+
+        tr.appendChild(tdDay);
+        tr.appendChild(tdPlayers);
+        tr.appendChild(tdGames);
+        frag.appendChild(tr);
+
+        refs.push({ players: tdPlayers, games: count, bar });
+      }
+      daysBody.replaceChildren(frag);
+      return refs;
+    }
+
+    let loading = false;
+
+    async function load() {
+      if (loading) return;
+      loading = true;
+      retryBtn.disabled = true;
+      errorRow.hidden = true;
+      errorText.textContent = "";
+
+      for (const key of TOTAL_KEYS) {
+        els[key].textContent = DASH;
+      }
+      els.pctFinished.hidden = true;
+
+      const days = getLastTenDaysUTC();
+      const rowRefs = buildTableRows(days);
+
+      const totalPromises = TOTAL_KEYS.map((key) =>
+        fetchCount(key).then(
+          (value) => ({ ok: true, value }),
+          () => ({ ok: false, value: null })
+        )
+      );
+
+      const dayPlayersPromises = days.map((d) =>
+        fetchCount(`players-${d.key}`).then(
+          (value) => ({ ok: true, value }),
+          () => ({ ok: false, value: null })
+        )
+      );
+
+      const dayGamesPromises = days.map((d) =>
+        fetchCount(`games-${d.key}`).then(
+          (value) => ({ ok: true, value }),
+          () => ({ ok: false, value: null })
+        )
+      );
+
+      const [totalsResults, dayPlayersResults, dayGamesResults] = await Promise.all([
+        Promise.all(totalPromises),
+        Promise.all(dayPlayersPromises),
+        Promise.all(dayGamesPromises),
+      ]);
+
+      let hadError = false;
+      const totals = {};
+
+      TOTAL_KEYS.forEach((key, i) => {
+        const res = totalsResults[i];
+        if (!res.ok) hadError = true;
+        totals[key] = res.value;
+        els[key].textContent = formatValue(res.value);
+      });
+
+      setPercent(els.pctFinished, totals.finished, totals.games);
+
+      let maxGames = 0;
+      for (const res of dayGamesResults) {
+        if (res.ok && res.value > maxGames) {
+          maxGames = res.value;
+        }
+      }
+
+      days.forEach((_, i) => {
+        const pRes = dayPlayersResults[i];
+        const gRes = dayGamesResults[i];
+        if (!pRes.ok || !gRes.ok) hadError = true;
+
+        rowRefs[i].players.textContent = formatValue(pRes.value);
+        rowRefs[i].games.textContent = formatValue(gRes.value);
+
+        if (gRes.ok && maxGames > 0 && gRes.value > 0) {
+          const pct = (gRes.value / maxGames) * 100;
+          rowRefs[i].bar.style.width = `${pct}%`;
+        } else {
+          rowRefs[i].bar.style.width = "0%";
+        }
+      });
+
+      if (hadError) {
+        errorText.textContent = "Some numbers could not be loaded. Try again in ten seconds.";
+        errorRow.hidden = false;
+      }
+
+      retryBtn.disabled = false;
+      loading = false;
+    }
+
+    retryBtn.addEventListener("click", load);
+    load();
+  </script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Armrest</title>
+<meta name="description" content="You are in the middle seat. The armrest is contested. A very polite fight, in ten flights.">
+<link rel="icon" href="icon.svg">
+  <script type="module" crossorigin src="./assets/index-fjL1ezrI.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/input-CXB6IXAa.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-C_mWOV13.css">
+</head>
+<body>
+<canvas id="stage" aria-label="Two passengers sharing one armrest"></canvas>
+
+<div id="hud" hidden>
+  <div id="line" role="img" aria-label="Who holds the armrest"><i id="mine"></i><b id="hold"></b></div>
+  <div id="sides">
+    <div><span id="me">You</span><div id="calmMe" class="calm" role="img" aria-label="Your composure"><i></i></div><div id="stamina" role="img" aria-label="Your strength"><i></i></div></div>
+    <span id="clock">1:15</span>
+    <div><span id="them"></span><div id="calmThem" class="calm" role="img" aria-label="Their composure"><i></i></div><div id="manners" role="img" aria-label="Polite warnings"></div></div>
+  </div>
+</div>
+<div id="ring" hidden></div>
+<div id="count" hidden aria-live="assertive"></div>
+<p id="notice" role="status" aria-live="polite"></p>
+<p id="bark" aria-live="polite"></p>
+<div id="hint" hidden></div>
+<div id="moves" hidden></div>
+<div id="scene" hidden></div>
+<div id="touch" hidden>
+  <button data-verb="slip">Slip</button><button data-verb="brace">Brace</button><button data-verb="shove">Shove</button><button data-verb="push">Push</button>
+</div>
+<div id="corner"><button id="home" hidden>Home</button><button id="pause" hidden>Pause</button></div>
+<main id="screen" class="title splash"><header><h1>Armrest</h1><p>A very polite fight over one armrest.</p></header>
+<nav><button class="main" id="board">Board the plane</button><p id="load"><i></i><span>Loading the cabin</span></p></nav><small>Demo version. Every character is a parody. Voices are computer generated.</small></main>
+</body>
+</html>
