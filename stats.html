@@ -353,7 +353,7 @@
     </section>
 
     <footer>
-      <p>A person is one browser, so the same person on a phone and a laptop counts twice. The game sends no name and sets no cookie. It only tells a public counter to add one.</p>
+      <p>A person is one browser, so the same person on a phone and a laptop counts twice. Whoever starts the training or a game has played. Days change at midnight UTC. The game sends no name and sets no cookie. It only tells a public counter to add one.</p>
       <a class="play-link" href="./">Play Armrest</a>
     </footer>
   </main>
@@ -364,6 +364,8 @@
     const DASH = "\u2014";
     const TOTAL_KEYS = ["players", "games", "finished", "wins", "online", "visits"];
     const DAYS_COUNT = 10;
+    const OPENED = "2026-12-29"; // nothing was counted before this day
+    const SAVED = "armrest-days"; // days that are over never change, so they are asked for once
 
     const numFmt = new Intl.NumberFormat("en");
     const pctFmt = new Intl.NumberFormat("en", { maximumFractionDigits: 0 });
@@ -394,16 +396,28 @@
         const y = d.getUTCFullYear();
         const m = String(d.getUTCMonth() + 1).padStart(2, "0");
         const day = String(d.getUTCDate()).padStart(2, "0");
+        const key = `${y}-${m}-${day}`;
+        if (key < OPENED) break;
         days.push({
-          key: `${y}-${m}-${day}`,
+          key,
           label: `${weekdayNames[d.getUTCDay()]} ${d.getUTCDate()} ${monthNames[d.getUTCMonth()]}`,
         });
       }
       return days;
     }
 
-    async function fetchCount(key) {
+    const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+    // The counter answers 30 questions in ten seconds and refuses the rest, so a refused one is asked again a little later.
+    async function fetchCount(key, tries = 6) {
       const res = await fetch(`${BASE}/${NS}/${key}`, { cache: "no-store" });
+      if (res.status === 429 && tries > 1) {
+        errorText.textContent = "The counter is busy. The numbers appear in a few seconds.";
+        retryBtn.hidden = true;
+        errorRow.hidden = false;
+        await wait(3000);
+        return fetchCount(key, tries - 1);
+      }
       if (res.status === 404) {
         return 0;
       }
@@ -415,6 +429,21 @@
         throw new Error("Invalid value");
       }
       return data.value;
+    }
+
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(SAVED)) ?? {}; } catch { /* private window */ }
+
+    /** The total of one day. An hour after midnight a day is final. */
+    async function fetchDay(what, day) {
+      const key = `${what}-${day}`;
+      if (Number.isFinite(saved[key])) return saved[key];
+      const value = await fetchCount(key);
+      if (day < new Date(Date.now() - 3600000).toISOString().slice(0, 10)) {
+        saved[key] = value;
+        try { localStorage.setItem(SAVED, JSON.stringify(saved)); } catch { /* private window */ }
+      }
+      return value;
     }
 
     function formatValue(val) {
@@ -504,14 +533,14 @@
       );
 
       const dayPlayersPromises = days.map((d) =>
-        fetchCount(`players-${d.key}`).then(
+        fetchDay("players", d.key).then(
           (value) => ({ ok: true, value }),
           () => ({ ok: false, value: null })
         )
       );
 
       const dayGamesPromises = days.map((d) =>
-        fetchCount(`games-${d.key}`).then(
+        fetchDay("games", d.key).then(
           (value) => ({ ok: true, value }),
           () => ({ ok: false, value: null })
         )
@@ -558,10 +587,9 @@
         }
       });
 
-      if (hadError) {
-        errorText.textContent = "Some numbers could not be loaded. Try again in ten seconds.";
-        errorRow.hidden = false;
-      }
+      errorText.textContent = hadError ? "Some numbers could not be loaded. Check your connection and try again." : "";
+      errorRow.hidden = !hadError;
+      retryBtn.hidden = false;
 
       retryBtn.disabled = false;
       loading = false;
